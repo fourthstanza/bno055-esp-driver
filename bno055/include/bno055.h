@@ -1,35 +1,3 @@
-/* notes:
-    Startup time is 400ms
-    Power-Off Reset time is 650ms
-
-    The BNO055 is by default configured to have optimum values for entering into sleep and
-waking up. To restore these values, trigger system reset by setting RST_SYS bit in
-SYS_TRIGGER register
-
-    POR sensor (650ms). On wake, will be in configmode. 
-
-    Check self-test by reading ST_RESULT register, a bit set means test passed.
-
-    Disable the automatic low power mode.
-
-    Z points up from top surface of package, and with the dot on the top right,
-    Y points to top, X points to the right. Configure xyz for the given
-    orientation in the vehicle by writing to AXIS_MAP_CONFIG registers. Also
-    configure AXIS_MAP_SIGN registers.
-
-    Write 0x01 to PAGE_ID.
-
-    Set limits on the accelerometer (ACC_CONFIG to xxxxxx11 for 16g,
-to xxx101xx for 250hz, to 000xxxxx for normal mode), gyroscope (
-GYR_CONFIG_0 to xxxxx001 for 1000dps, xx001xxx for 230hz, GYR_CONFIG_1
-to xxxxx000 for normal mode) and magnetometer (MAG_CONFIG to xxxxx101 for 20hz
-, xxx01xxx for regular operation mode).
-
-    Write 0x00 to PAGE_ID.
-
-    Switch to AMG mode with no fusion by setting OPR_MODE register to xxxx0111 (7ms)
-
-*/
 #pragma once
 
 #include "driver/i2c_master.h"
@@ -95,6 +63,8 @@ to xxxxx000 for normal mode) and magnetometer (MAG_CONFIG to xxxxx101 for 20hz
 #define ORIENT_NZYNX              23
 
 #define ACC_DATA_ADDR_START       0x08
+#define GYRO_DATA_ADDR_START      0x14
+#define MAG_DATA_ADDR_START       0x0E
 
 esp_err_t bno055_who_am_i(i2c_master_dev_handle_t dev_handle);
 esp_err_t bno055_i2c_init(i2c_master_bus_handle_t *bus_handle, i2c_master_dev_handle_t *dev_handle);
