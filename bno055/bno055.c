@@ -21,6 +21,9 @@ esp_err_t bno055_who_am_i(i2c_master_dev_handle_t dev_handle)
     return err;
 }
 
+/**
+ * @brief Initialize the I2C communication bus of the BNO055 Sensor
+ */
 esp_err_t bno055_i2c_init(i2c_master_bus_handle_t *bus_handle, i2c_master_dev_handle_t *dev_handle)
 {
     i2c_device_config_t dev_config = {
@@ -31,24 +34,33 @@ esp_err_t bno055_i2c_init(i2c_master_bus_handle_t *bus_handle, i2c_master_dev_ha
     return i2c_master_bus_add_device(*bus_handle, &dev_config, dev_handle);
 }
 
+/**
+ * @brief Write to a register of the BNO055 sensor over I2C
+ */
 static esp_err_t bno055_write_register(i2c_master_dev_handle_t dev_handle, uint8_t reg_addr, uint8_t data)
 {
     uint8_t buffer[2] = {reg_addr, data};
     return i2c_master_transmit(dev_handle, buffer, 2, I2C_MASTER_TIMEOUT_MS);
 }
 
+/**
+ * @brief Read from a register of the BNO055 sensor over I2C
+ */
 static esp_err_t bno055_read_registers(i2c_master_dev_handle_t dev_handle, uint8_t reg_addr, uint8_t *data, uint8_t len)
 {
     return i2c_master_transmit_receive(dev_handle, &reg_addr, 1, data, len, I2C_MASTER_TIMEOUT_MS);
 }
 
+/**
+ * @brief Initialize the BNO055 sensor
+ */
 esp_err_t bno055_init(i2c_master_dev_handle_t dev_handle, uint8_t orientation)
 {
-    uint8_t data[6];
+    uint8_t data[6] = {0,0,0,0,0,0};
     // Trigger system reset
     data[0] = 0x20;
     ESP_ERROR_CHECK(bno055_write_register(dev_handle, SYS_TRIGGER_ADDR, data[0]));
-    vTaskDelay(pdMS_TO_TICKS(1000)); // Power-Off Reset time is 650ms
+    vTaskDelay(pdMS_TO_TICKS(700)); // Power-Off Reset time is 650ms
 
     // Check self-test by reading ST_RESULT register, a bit set means test passed.
     ESP_ERROR_CHECK(bno055_read_registers(dev_handle, ST_RESULT_ADDR, data, 1));
@@ -57,7 +69,7 @@ esp_err_t bno055_init(i2c_master_dev_handle_t dev_handle, uint8_t orientation)
         return ESP_FAIL;
     }
 
-    // Disable the automatic low power mode.
+    // Disable the automatic low power mode
     data[0] = 0x00;
     ESP_ERROR_CHECK(bno055_write_register(dev_handle, PWR_MODE_ADDR, data[0]));
 
@@ -198,6 +210,9 @@ esp_err_t bno055_init(i2c_master_dev_handle_t dev_handle, uint8_t orientation)
     return ESP_OK;
 }
 
+/**
+ * @brief Get raw accelerometer data
+ */
 esp_err_t bno055_get_accel(i2c_master_dev_handle_t dev_handle, int16_t *ax, int16_t *ay, int16_t *az)
 {
     uint8_t buffer[6];
@@ -208,6 +223,9 @@ esp_err_t bno055_get_accel(i2c_master_dev_handle_t dev_handle, int16_t *ax, int1
     return ESP_OK;
 }
 
+/**
+ * @brief Get raw gyroscope data
+ */
 esp_err_t bno055_get_gyro(i2c_master_dev_handle_t dev_handle, int16_t *gx, int16_t *gy, int16_t *gz)
 {
     uint8_t buffer[6];
@@ -218,6 +236,9 @@ esp_err_t bno055_get_gyro(i2c_master_dev_handle_t dev_handle, int16_t *gx, int16
     return ESP_OK;
 }
 
+/**
+ * @brief Get raw magnetometer data
+ */
 esp_err_t bno055_get_mag(i2c_master_dev_handle_t dev_handle, int16_t *mx, int16_t *my, int16_t *mz)
 {
     uint8_t buffer[6];
