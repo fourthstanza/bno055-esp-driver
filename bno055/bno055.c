@@ -210,10 +210,20 @@ esp_err_t bno055_get_accel(i2c_master_dev_handle_t dev_handle, int16_t *ax, int1
 
 esp_err_t bno055_get_gyro(i2c_master_dev_handle_t dev_handle, int16_t *gx, int16_t *gy, int16_t *gz)
 {
+    uint8_t buffer[6];
+    ESP_ERROR_CHECK(bno055_read_registers(dev_handle, GYRO_DATA_ADDR_START, buffer, 6)); // Read gyroscope data
+    *gx = (buffer[1] << 8) | buffer[0];
+    *gy = (buffer[3] << 8) | buffer[2];
+    *gz = (buffer[5] << 8) | buffer[4];
     return ESP_OK;
 }
 
 esp_err_t bno055_get_mag(i2c_master_dev_handle_t dev_handle, int16_t *mx, int16_t *my, int16_t *mz)
 {
+    uint8_t buffer[6];
+    ESP_ERROR_CHECK(bno055_read_registers(dev_handle, MAG_DATA_ADDR_START, buffer, 6)); // Read magnetometer data
+    *mx = (buffer[1] << 8) | buffer[0];
+    *my = (buffer[3] << 8) | buffer[2];
+    *mz = (buffer[5] << 8) | buffer[4];
     return ESP_OK;
 }
